@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sete Socalcos, carta digital (demo)</title>
+<meta name="description" content="Demo de carta digital para restaurantes. Restaurante ficticio.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#BFDDE6">
+<link rel="manifest" href="app.webmanifest">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icono-192.png">
+<link rel="preload" href="fuentes/faculty-glyphic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true"><filter id="sombra" x="-20%" y="-20%" width="150%" height="150%"><feDropShadow dx="1.6" dy="2.4" stdDeviation="0" flood-color="#000" flood-opacity=".22"/></filter></svg>
+<div id="app"></div>
+<dialog id="hoja" aria-labelledby="hoja-titulo"></dialog>
+<div id="aviso" role="status"></div>
+<noscript>Activa JavaScript para ver la carta.</noscript>
+<script src="datos.js"></script>
+<script src="platos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
