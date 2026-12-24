@@ -3,6 +3,20 @@
 window.CARTA = {
   restaurante: 'Sete Socalcos',
 
+  reservas: {
+    // Con un número (prefijo y sin espacios, p. ej. '34600111222'), la reserva se envía por WhatsApp.
+    // Vacío: modo demo, no se envía nada.
+    whatsapp: '',
+    zona: 'Europe/Madrid',
+    diasVista: 21,
+    maxPersonas: 10,
+    comida: ['13:30', '14:00', '14:30', '15:00'],
+    cena: ['20:45', '21:15', '21:45', '22:15'],
+    // De domingo (0) a sábado (6)
+    diasComida: [0, 2, 3, 4, 5, 6],
+    diasCena: [5, 6],
+  },
+
   menus: [
     { id: 'menu-ladera', precio: 70, nombre: ['Menú Ladera', 'Menú Ladeira', 'Hillside menu'],
       pases: [['Bienvenida', 'Benvida', 'Welcome bite'], ['Aperitivo', 'Aperitivo', 'Appetiser'], ['Dos entrantes', 'Dous entrantes', 'Two starters'], ['Pescado', 'Peixe', 'Fish'], ['Carne', 'Carne', 'Meat'], ['Prepostre', 'Presobremesa', 'Pre-dessert'], ['Postre', 'Sobremesa', 'Dessert'], ['Petit fours', 'Petit fours', 'Petits fours']],

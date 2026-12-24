@@ -1,5 +1,5 @@
 (() => {
-  const { platos, menus, vinos, restaurante } = window.CARTA;
+  const { platos, menus, vinos, restaurante, reservas } = window.CARTA;
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -39,6 +39,23 @@
     alergias: ['¿Alergias o intolerancias? Avisa al personal de sala antes de pedir.', 'Alerxias ou intolerancias? Avisa ao persoal de sala antes de pedir.', 'Allergies or intolerances? Tell your waiter before ordering.'],
     cerrar: ['Cerrar', 'Pechar', 'Close'], enMesa: ['en la mesa', 'na mesa', 'on the table'],
     pie: ['Restaurante y marca inventados para esta demostración. Las ilustraciones pueden cambiarse por fotos reales de cada plato.', 'Restaurante e marca inventados para esta demostración. As ilustracións poden cambiarse por fotos reais de cada prato.', 'Restaurant and brand invented for this demonstration. Illustrations can be replaced with real photos of each dish.'],
+    reservar: ['Reservar mesa', 'Reservar mesa', 'Book a table'], reservarCorto: ['Reservar', 'Reservar', 'Book'],
+    tuReserva: ['Vuestra reserva', 'A vosa reserva', 'Your booking'],
+    dia: ['Día', 'Día', 'Day'], hora: ['Hora', 'Hora', 'Time'],
+    comida: ['Comida', 'Xantar', 'Lunch'], cena: ['Cena', 'Cea', 'Dinner'], hoy: ['hoy', 'hoxe', 'today'],
+    aNombre: ['A nombre de', 'A nome de', 'Name'],
+    faltaNombre: ['Escribe un nombre para la reserva.', 'Escribe un nome para a reserva.', 'Enter a name for the booking.'],
+    faltaHora: ['Elige una hora.', 'Elixe unha hora.', 'Choose a time.'],
+    notas: ['Alergias, trona, celebración… (opcional)', 'Alerxias, trona, celebración… (opcional)', 'Allergies, high chair, celebration… (optional)'],
+    confirmar: ['Reservar', 'Reservar', 'Book'], porWhatsapp: ['Pedir mesa por WhatsApp', 'Pedir mesa por WhatsApp', 'Request by WhatsApp'],
+    reservaDemo: ['Es una demostración: la reserva se guarda solo en este móvil y no llega a ningún restaurante.', 'É unha demostración: a reserva gárdase só neste móbil e non chega a ningún restaurante.', 'This is a demo: the booking is saved only on this phone and does not reach any restaurant.'],
+    reservaPedida: ['Envía el mensaje en WhatsApp. La mesa queda reservada cuando el restaurante os responda.', 'Envía a mensaxe en WhatsApp. A mesa queda reservada cando o restaurante vos responda.', 'Send the message in WhatsApp. Your table is booked once the restaurant replies.'],
+    calendario: ['Añadir al calendario', 'Engadir ao calendario', 'Add to calendar'],
+    cancelar: ['Cancelar la reserva', 'Cancelar a reserva', 'Cancel booking'],
+    cancelada: ['Reserva cancelada', 'Reserva cancelada', 'Booking cancelled'],
+    persona1: ['persona', 'persoa', 'person'], personasN: ['personas', 'persoas', 'people'],
+    pideMesa: ['Hola, quería reservar mesa.', 'Ola, quería reservar mesa.', 'Hello, I would like to book a table.'],
+    anulaMesa: ['Hola, quería cancelar esta reserva.', 'Ola, quería cancelar esta reserva.', 'Hello, I would like to cancel this booking.'],
     idioma: ['Idioma', 'Idioma', 'Language'], secciones: ['Secciones de la carta', 'Seccións da carta', 'Menu sections'],
   };
   const SECCIONES = ['pedimos', 'menus', 'empezar', 'agua', 'tierra', 'postres', 'vinos'];
@@ -104,15 +121,16 @@
   function pinta(primera) {
     document.documentElement.lang = IDIOMAS[idioma];
     $('#app').innerHTML = `
-      <header class="portada ${primera ? 'entrada' : ''}" id="arriba"><div class="cielo"><div class="sol"></div>
+      <header class="portada ${primera ? 'entrada' : ''}" id="arriba"><div class="cielo"><button class="sol" data-reservar></button>
         <div class="idiomas" role="group" aria-label="${t('idioma')}">${['Castellano', 'Galego', 'English'].map((n, i) => `<button data-idioma="${i}" lang="${IDIOMAS[i]}" aria-pressed="${i === idioma}">${n}</button>`).join('')}</div>
         <h1>${restaurante.replace(' ', '<br>')}</h1><p class="demo">${t('demo')}</p></div>
         <nav aria-label="${t('secciones')}">${SECCIONES.map((s, i) => `<a class="bancal c-${s}" style="--i:${i}" href="#${s}">${loma(i)}<span>${t(s)}</span></a>`).join('')}</nav></header>
-      <nav class="indice c-pedimos" aria-label="${t('secciones')}">${SECCIONES.map((s) => `<a href="#${s}">${t(s)}</a>`).join('')}</nav>
+      <nav class="indice c-pedimos" aria-label="${t('secciones')}"><div class="tira">${SECCIONES.map((s) => `<a href="#${s}">${t(s)}</a>`).join('')}</div><button class="reservar" data-reservar>${t('reservarCorto')}</button></nav>
       <main>${SECCIONES.map((s, i) => `<section class="seccion c-${s}" id="${s}" aria-labelledby="t-${s}">${i ? loma(i) : ''}<div class="dentro"><h2 id="t-${s}">${t(s)}</h2>${(contenido[s] || (() => listaPlatos(s)))()}</div></section>`).join('')}</main>
       <footer class="final"><div class="dentro"><p><strong>${t('alergias')}</strong></p><p>${t('pie')}</p></div></footer>
       <button class="ver-mesa" data-mesa><span></span><span></span></button>`;
     pintaIdea();
+    pintaSol();
     actualiza();
     vigila();
   }
@@ -216,6 +234,91 @@
       <div class="botones"><button class="boton" data-todo>${t('ponTodo')}</button><button class="boton claro" data-otra>${t('otra')}</button></div>`;
   }
 
+  // --- Reservas. Los días son 'AAAA-MM-DD' y las horas, las del restaurante, esté donde esté el móvil ---
+  const enZona = (ms) => {
+    const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: reservas.zona, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(ms).map((x) => [x.type, x.value]));
+    return { dia: `${p.year}-${p.month}-${p.day}`, hora: `${p.hour}:${p.minute}` };
+  };
+  const instante = (dia, hora) => {
+    const supuesto = Date.parse(`${dia}T${hora}Z`), z = enZona(supuesto);
+    return supuesto - (Date.parse(`${z.dia}T${z.hora}Z`) - supuesto);
+  };
+  const fecha = (dia, forma) => new Intl.DateTimeFormat(['es-ES', 'gl-ES', 'en-GB'][idioma], { timeZone: 'UTC', ...forma }).format(Date.parse(dia));
+  const horas = (dia) => {
+    const semana = new Date(dia).getUTCDay(), ahora = enZona(Date.now());
+    const libres = (l, dias) => (dias.includes(semana) ? l.filter((h) => dia > ahora.dia || h > ahora.hora) : []);
+    return { comida: libres(reservas.comida, reservas.diasComida), cena: libres(reservas.cena, reservas.diasCena) };
+  };
+  const diasLibres = () => {
+    const hoy = Date.parse(enZona(Date.now()).dia);
+    return Array.from({ length: reservas.diasVista }, (_, i) => new Date(hoy + i * 864e5).toISOString().slice(0, 10))
+      .filter((d) => { const h = horas(d); return h.comida.length + h.cena.length; });
+  };
+  const DURACION = 2 * 36e5;
+  let reserva = lee('carta-reserva', null);
+  if (reserva && !(instante(reserva.dia, reserva.hora) + DURACION > Date.now())) reserva = null;
+  const pide = { personas: 2, dia: null, hora: null };
+  const limpio = (v) => { const d = document.createElement('div'); d.textContent = v; return d.innerHTML; };
+  const gente = (n) => `${n} ${t(n === 1 ? 'persona1' : 'personasN')}`;
+
+  function pintaSol() {
+    $('.sol').innerHTML = reserva ? `${t('tuReserva')}<small>${fecha(reserva.dia, { day: 'numeric', month: 'short' })}, ${reserva.hora}</small>` : t('reservar');
+  }
+  const pintaHoras = () => {
+    const h = horas(pide.dia);
+    if (![...h.comida, ...h.cena].includes(pide.hora)) pide.hora = null;
+    $('#horas').innerHTML = ['comida', 'cena'].filter((k) => h[k].length).map((k) => `<p class="ayuda">${t(k)}</p><div class="opciones horas">${h[k].map((x) => `<label><input type="radio" name="hora" value="${x}" ${x === pide.hora ? 'checked' : ''}><span>${x}</span></label>`).join('')}</div>`).join('');
+  };
+  function verReserva() {
+    if (reserva) {
+      const r = reserva;
+      return abre('reserva', `<div class="cuerpo"><h2 id="hoja-titulo">${t('tuReserva')}</h2>
+        <p class="cuando">${fecha(r.dia, { weekday: 'long', day: 'numeric', month: 'long' })}, ${r.hora}</p>
+        <p>${gente(r.personas)}, ${t('aNombre').toLowerCase()} ${limpio(r.nombre)}</p>${r.notas ? `<p>${limpio(r.notas)}</p>` : ''}
+        <p class="ayuda aviso-demo">${t(reservas.whatsapp ? 'reservaPedida' : 'reservaDemo')}</p>
+        <div class="botones"><button class="boton" data-calendario>${t('calendario')}</button><button class="boton claro" data-anular>${t('cancelar')}</button></div></div>`);
+    }
+    const dias = diasLibres();
+    if (!dias.includes(pide.dia)) pide.dia = dias[0];
+    abre('reserva', `<div class="cuerpo"><h2 id="hoja-titulo">${t('reservar')}</h2><form class="pide" id="reservar" novalidate>
+      <fieldset><legend>${t('personas')}</legend><div class="pasos"><button type="button" data-cubiertos="-1" aria-label="−1">−</button><output id="cubiertos">${pide.personas}</output><button type="button" data-cubiertos="1" aria-label="+1">+</button></div></fieldset>
+      <fieldset><legend>${t('dia')}</legend><div class="opciones dias">${dias.map((d) => `<label><input type="radio" name="dia" value="${d}" ${d === pide.dia ? 'checked' : ''}><span><small>${d === enZona(Date.now()).dia ? t('hoy') : fecha(d, { weekday: 'short' })}</small>${fecha(d, { day: 'numeric' })}<small>${fecha(d, { month: 'short' })}</small></span></label>`).join('')}</div></fieldset>
+      <fieldset><legend>${t('hora')}</legend><div id="horas"></div></fieldset>
+      <label class="campo">${t('aNombre')}<input name="nombre" autocomplete="name" maxlength="60"></label>
+      <label class="campo">${t('notas')}<input name="notas" maxlength="200" autocomplete="off"></label>
+      <p class="error" id="falta" role="alert"></p>
+      <button class="boton">${t(reservas.whatsapp ? 'porWhatsapp' : 'confirmar')}</button>
+      ${reservas.whatsapp ? '' : `<p class="ayuda">${t('reservaDemo')}</p>`}</form></div>`);
+    pintaHoras();
+  }
+  const whatsapp = (saludo, r) => {
+    const texto = [t(saludo), `${fecha(r.dia, { weekday: 'long', day: 'numeric', month: 'long' })}, ${r.hora}`, gente(r.personas), `${t('aNombre')} ${r.nombre}`, r.notas].filter(Boolean).join('\n');
+    window.open(`https://wa.me/${reservas.whatsapp}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+  };
+  function reservaYa(form) {
+    const nombre = form.elements.nombre.value.trim();
+    // La hora elegida puede haber pasado con el formulario abierto
+    const h = horas(pide.dia), falta = ![...h.comida, ...h.cena].includes(pide.hora) ? 'faltaHora' : !nombre ? 'faltaNombre' : null;
+    $('#falta').textContent = falta ? t(falta) : '';
+    if (falta) { if (falta === 'faltaHora') pintaHoras(); (falta === 'faltaHora' ? $('[name=hora]') || $('[name=dia]:checked') : form.elements.nombre).focus(); return; }
+    reserva = { ...pide, nombre, notas: form.elements.notas.value.trim() };
+    guarda('carta-reserva', reserva);
+    if (reservas.whatsapp) whatsapp('pideMesa', reserva);
+    pintaSol();
+    verReserva();
+  }
+  function calendario() {
+    const sello = (ms) => new Date(ms).toISOString().replace(/[-:]|\.\d+/g, '');
+    const ini = instante(reserva.dia, reserva.hora);
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Carta digital//ES', 'BEGIN:VEVENT', `UID:${ini}@carta-digital`, `DTSTAMP:${sello(Date.now())}`, `DTSTART:${sello(ini)}`, `DTEND:${sello(ini + DURACION)}`,
+      `SUMMARY:${restaurante}\\, ${gente(reserva.personas)}${reservas.whatsapp ? '' : ' (demo)'}`, 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+    a.download = 'reserva.ics';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e4);
+  }
+
   // --- Índice: marca la sección visible ---
   let pendiente = false;
   function vigila() {
@@ -228,7 +331,8 @@
     $$('a', nav).forEach((a) => {
       if (a.hash === '#' + actual) {
         a.setAttribute('aria-current', 'true');
-        nav.scrollTo({ left: a.offsetLeft - (nav.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
+        const tira = $('.tira');
+        tira.scrollTo({ left: a.offsetLeft - (tira.clientWidth - a.offsetWidth) / 2, behavior: 'smooth' });
       } else a.removeAttribute('aria-current');
     });
   }
@@ -250,15 +354,25 @@
     else if ('cerrar' in d) hoja.close();
     else if ('vaciar' in d) { mesa = {}; actualiza(); hoja.close(); }
     else if (d.gente) { quiere.personas = Math.min(8, Math.max(1, quiere.personas + +d.gente)); $('#gente').textContent = quiere.personas; }
+    else if ('reservar' in d) verReserva();
+    else if (d.cubiertos) { pide.personas = Math.min(reservas.maxPersonas, Math.max(1, pide.personas + +d.cubiertos)); $('#cubiertos').textContent = pide.personas; }
+    else if ('calendario' in d) calendario();
+    else if ('anular' in d) {
+      if (reservas.whatsapp) whatsapp('anulaMesa', reserva);
+      reserva = null; guarda('carta-reserva', null); pintaSol(); hoja.close();
+      $('#aviso').textContent = t('cancelada');
+    }
     else if ('otra' in d) propon();
     else if ('todo' in d) { Object.entries(idea.lleva).forEach(([id, q]) => cambia(id, q)); comensales = idea.personas; verMesa(); }
     else if (d.idioma) { idioma = +d.idioma; guarda('carta-idioma', IDIOMAS[idioma]); pinta(false); $(`[data-idioma="${idioma}"]`).focus(); }
   });
   document.addEventListener('change', (e) => {
+    if (e.target.name === 'dia') { pide.dia = e.target.value; pintaHoras(); }
+    if (e.target.name === 'hora') { pide.hora = e.target.value; $('#falta').textContent = ''; }
     if (e.target.name === 'gusto') quiere.gusto = e.target.value;
     if (e.target.name === 'tope') quiere.tope = +e.target.value;
   });
-  document.addEventListener('submit', (e) => { e.preventDefault(); propon(); $('#idea').scrollIntoView({ block: 'nearest' }); });
+  document.addEventListener('submit', (e) => { e.preventDefault(); if (e.target.id === 'reservar') return reservaYa(e.target); propon(); $('#idea').scrollIntoView({ block: 'nearest' }); });
 
   pinta(true);
   if (location.hash) $(location.hash)?.scrollIntoView();

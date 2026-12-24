@@ -1,5 +1,5 @@
 // Deja la carta disponible sin conexión. Con conexión, siempre se pide la versión más reciente.
-const CACHE = 'carta-sete-socalcos-v1';
+const CACHE = 'carta-sete-socalcos-v2';
 const ARCHIVOS = ['./', 'index.html', 'estilo.css', 'datos.js', 'platos.js', 'app.js', 'app.webmanifest', 'icono.svg', 'icono-192.png', 'icono-512.png', 'fuentes/faculty-glyphic.woff2', 'fuentes/instrument-sans.woff2'];
 
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting())));
