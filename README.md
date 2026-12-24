@@ -21,3 +21,11 @@ En el repositorio: Settings, Pages, «Deploy from a branch», rama `main`, carpe
 ## Tipografías
 
 Faculty Glyphic e Instrument Sans, con licencia SIL Open Font License 1.1.
+
+## Panel de sala
+
+En `sala/` hay una segunda demo, para el equipo del restaurante. Los datos son inventados, se guardan solo en el navegador y no se envía nada solo.
+
+- **Reservas**: qué mesas faltan por confirmar, con el mensaje en el idioma del cliente, y lista de espera para las que se anulan. Una reserva hecha en la carta desde el mismo navegador aparece aquí.
+- **Pedidos**: cantidades por proveedor según los cubiertos previstos y lo que queda. Los consumos son supuestos y están en `sala/datos.js`.
+- **Reseñas**: borradores con frases preparadas, sin servicio de IA. No se pueden copiar hasta que una persona los aprueba, y las que hablan de salud no llevan borrador.
